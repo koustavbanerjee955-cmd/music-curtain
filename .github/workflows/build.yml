@@ -18,7 +18,13 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: unzip -q project.zip -d src
+      - run: echo "$KEY_BASE64" | base64 -d > "$RUNNER_TEMP/key.p12"
+        env:
+          KEY_BASE64: ${{ secrets.KEY_BASE64 }}
       - run: gradle -p src assembleDebug
+        env:
+          KEY_FILE: ${{ runner.temp }}/key.p12
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       - run: |
           cp src/app/build/outputs/apk/debug/app-debug.apk MusicCurtain.apk
           gh release create "v${{ github.run_number }}" MusicCurtain.apk --title "Build ${{ github.run_number }}" --notes "Music Curtain"
